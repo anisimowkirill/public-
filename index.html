@@ -51,6 +51,22 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Ro
 .r.now .n{background:#fff;color:#000;box-shadow:0 4px 14px rgba(255,255,255,.35)}
 .r.now .t{color:#fff}
 .r.past{opacity:.4}
+.r{cursor:pointer}
+.t{overflow:hidden}
+.hw{font-size:12.5px;font-weight:500;color:var(--sub);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#modal{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,0);pointer-events:none;transition:background .35s}
+#modal.show{background:rgba(0,0,0,.55);pointer-events:auto;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.sheet{width:100%;max-width:420px;margin:0 8px calc(8px + env(safe-area-inset-bottom,0px));transform:translateY(120%);transition:transform .45s cubic-bezier(.2,.9,.3,1.1);background:rgba(30,30,32,.78)}
+#modal.show .sheet{transform:none}
+.grab{width:38px;height:5px;border-radius:9px;background:rgba(255,255,255,.25);margin:-6px auto 14px;position:relative;touch-action:none}
+.grab::before{content:"";position:absolute;left:-90px;right:-90px;top:-22px;bottom:-26px}
+.mt{font-size:22px;font-weight:800;letter-spacing:-.4px}
+.ms{font-size:13px;color:var(--sub);margin:3px 0 12px}
+#mta{width:100%;min-height:130px;resize:none;border-radius:18px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:var(--text);font-size:16px;font-family:inherit;padding:12px;outline:none}
+#mta:focus{border-color:rgba(255,255,255,.4)}
+.mb{display:flex;gap:8px;margin-top:12px}
+.mb button{flex:1;border:0;border-radius:16px;padding:13px;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;background:rgba(255,255,255,.1);color:var(--text)}
+.mb #mok{background:#fff;color:#000}
 </style>
 </head>
 <body>
@@ -59,6 +75,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Ro
   <div class="w" id="main"></div>
   <div class="w"><div class="days" id="days"></div><div id="list"></div></div>
 </div>
+<div id="modal"><div class="sheet w"><div class="grab"></div><div class="mt" id="mt"></div><div class="ms" id="ms"></div><textarea id="mta" placeholder="Что задали?"></textarea><div class="mb"><button id="mdel">Удалить</button><button id="mok">Готово</button></div></div></div>
 <script>
 var L=[
 [[0,"Разговоры о важном","8:00","8:40"],[1,"Физическая культура","9:00","9:40"],[2,"История","10:00","10:40"],[3,"Физика","11:00","11:40"],[4,"Русский язык","12:00","12:40"],[5,"География","12:50","13:30"],[6,"Алгебра","13:40","14:20"]],
@@ -70,7 +87,15 @@ var TM=[0,["8:00","8:40"],["9:00","9:40"],["10:00","10:40"],["11:00","11:40"],["
 var DN=["Пн","Вт","Ср","Чт","Пт"],DF=["Понедельник","Вторник","Среда","Четверг","Пятница"];
 function m(s){var p=s.split(":");return +p[0]*60+ +p[1]}
 L.forEach(function(day){day.forEach(function(l){if(!l[2]){l[2]=TM[l[0]][0];l[3]=TM[l[0]][1]}})});
-var sel=null,prev=0;
+var sel=null,prev=0,cd=0,cn=0;
+function hk(d,n){return "hw:"+d+":"+n}
+function getHW(d,n){try{return localStorage.getItem(hk(d,n))||""}catch(e){return ""}}
+function setHW(d,n,v){try{if(v)localStorage.setItem(hk(d,n),v);else localStorage.removeItem(hk(d,n))}catch(e){}}
+function openHW(d,l){cd=d;cn=l[0];el("mt").textContent=l[1];el("ms").textContent=DF[d]+", урок "+l[0]+", "+l[2];var t=el("mta");t.value=getHW(d,l[0]);el("modal").classList.add("show");history.pushState({hw:1},"");hwOpen=true;}
+var hwOpen=false;
+function hideHW(save){var t=el("mta");if(save)setHW(cd,cn,t.value.trim());t.blur();el("modal").classList.remove("show");main()}
+function closeHW(save){hideHW(save);if(hwOpen){hwOpen=false;if(history.state&&history.state.hw)history.back()}}
+window.addEventListener("popstate",function(){if(hwOpen){hwOpen=false;hideHW(true)}});
 function el(id){return document.getElementById(id)}
 function esc(s){return s.replace(/</g,"&lt;")}
 function main(anim){
@@ -115,10 +140,21 @@ function days(){
 function list(di,nm,we,anim){
   var h="";L[sel].forEach(function(l,k){
     var today=!we&&sel===di,live=today&&nm>=m(l[2])&&nm<m(l[3]),past=today&&nm>=m(l[3]);
-    h+='<div class="r'+(live?' now':'')+(past?' past':'')+(anim?(sel>prev?' ar':' al'):'')+'"'+(anim?' style="animation-delay:'+(k*45)+'ms"':'')+'><div class="n">'+l[0]+'</div><div class="t">'+esc(l[1])+'</div><div class="tm">'+l[2]+'</div></div>';
+    h+='<div class="r'+(live?' now':'')+(past?' past':'')+(anim?(sel>prev?' ar':' al'):'')+'"'+(anim?' style="animation-delay:'+(k*45)+'ms"':'')+'><div class="n">'+l[0]+'</div><div class="t">'+esc(l[1])+(getHW(sel,l[0])?'<div class="hw">'+esc(getHW(sel,l[0]))+'</div>':'')+'</div><div class="tm">'+l[2]+'</div></div>';
   });
   el("list").innerHTML=h;
+  [].forEach.call(el("list").children,function(r,k){r.onclick=function(){openHW(sel,L[sel][k])}});
 }
+(function(){
+var g=document.querySelector(".grab"),sh=document.querySelector(".sheet"),y0=0,dy=0,t0=0,drag=false;
+g.addEventListener("pointerdown",function(e){drag=true;y0=e.clientY;dy=0;t0=Date.now();sh.style.transition="none";try{g.setPointerCapture(e.pointerId)}catch(x){}});
+g.addEventListener("pointermove",function(e){if(!drag)return;dy=Math.max(0,e.clientY-y0);sh.style.transform="translateY("+dy+"px)"});
+function end(){if(!drag)return;drag=false;sh.style.transition="";sh.style.transform="";var v=dy/Math.max(1,Date.now()-t0);if(dy>90||(dy>30&&v>.5))closeHW(true)}
+g.addEventListener("pointerup",end);g.addEventListener("pointercancel",end);
+})();
+el("mok").onclick=function(){closeHW(true)};
+el("mdel").onclick=function(){el("mta").value="";closeHW(true)};
+el("modal").onclick=function(e){if(e.target===el("modal"))closeHW(true)};
 main();setInterval(main,30000);
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}
 </script>

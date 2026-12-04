@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Расписание 8Д</title>
+<style>
+:root{box-sizing:border-box;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--text:#f5f6fa;--sub:rgba(245,246,250,.55);--glass:rgba(255,255,255,.08);--edge:rgba(255,255,255,.18);--acc:#ffffff;--acc2:#8a8a8a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:#000}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;color:var(--text);overflow-x:hidden}
+.blob{position:fixed;border-radius:50%;filter:blur(80px);z-index:0;animation:f 16s ease-in-out infinite alternate}
+.b1{width:70vmax;height:70vmax;background:#fff;opacity:.16;top:-25vmax;left:-20vmax}
+.b2{width:55vmax;height:55vmax;background:#9a9a9a;opacity:.22;bottom:-20vmax;right:-18vmax;animation-delay:-6s}
+.b3{width:35vmax;height:35vmax;background:#fff;opacity:.1;top:45%;left:35%;animation-delay:-10s}
+@keyframes f{to{transform:translate(8vmax,5vmax) scale(1.15)}}
+.wrap{position:relative;z-index:1;max-width:420px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:16px}
+.w{border-radius:32px;padding:18px;background:var(--glass);backdrop-filter:blur(30px) saturate(190%);-webkit-backdrop-filter:blur(30px) saturate(190%);border:1px solid var(--edge);box-shadow:0 14px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.05)}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--sub);font-weight:600;letter-spacing:.3px}
+.tag{color:var(--acc);text-transform:uppercase;font-size:12px;font-weight:800;letter-spacing:.8px}
+.big{font-size:28px;font-weight:800;letter-spacing:-.6px;line-height:1.1;margin:10px 0 4px}
+.sm{font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums}
+.bar{height:7px;border-radius:9px;background:rgba(255,255,255,.12);margin:14px 0 12px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width 1s}
+.nx{display:flex;gap:8px;margin-top:12px}
+.chip{flex:1;min-width:0;padding:10px 12px;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08)}
+.chip b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip span{font-size:12px;color:var(--sub)}
+.days{display:flex;gap:4px;margin-bottom:12px;padding:4px;border-radius:20px;background:rgba(255,255,255,.06)}
+.d{flex:1;border:0;background:none;color:var(--sub);font:700 14px inherit;font-family:inherit;padding:9px 0;border-radius:16px;cursor:pointer;transition:.3s}
+.days{position:relative}
+.d{position:relative;z-index:1}
+.d.on{color:var(--text)}
+.pill{position:absolute;top:4px;bottom:4px;left:0;border-radius:16px;background:rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 14px rgba(0,0,0,.35)}
+.pill.ready{transition:transform .5s cubic-bezier(.3,1.35,.5,1),width .5s cubic-bezier(.3,1.35,.5,1)}
+@keyframes sr{from{opacity:0;transform:translateX(46px);filter:blur(6px)}}
+@keyframes sl{from{opacity:0;transform:translateX(-46px);filter:blur(6px)}}
+.r.ar{animation:sr .5s both cubic-bezier(.2,.9,.3,1)}
+.r.al{animation:sl .5s both cubic-bezier(.2,.9,.3,1)}
+.r{display:flex;align-items:center;gap:12px;padding:9px 4px;border-top:1px solid rgba(255,255,255,.07)}
+.r:first-of-type{border-top:0}
+.n{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:14px;background:rgba(255,255,255,.1);flex:none}
+.t{flex:1;min-width:0;font-weight:600;font-size:15px;line-height:1.2}
+.tm{font-size:12.5px;color:var(--sub);font-variant-numeric:tabular-nums;flex:none}
+.r.now .n{background:#fff;color:#000;box-shadow:0 4px 14px rgba(255,255,255,.35)}
+.r.now .t{color:#fff}
+.r.past{opacity:.4}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<div class="wrap">
+  <div class="w" id="main"></div>
+  <div class="w"><div class="days" id="days"></div><div id="list"></div></div>
+</div>
+<script>
+var L=[
+[[0,"Разговоры о важном","8:00","8:40"],[1,"Физическая культура","9:00","9:40"],[2,"История","10:00","10:40"],[3,"Физика","11:00","11:40"],[4,"Русский язык","12:00","12:40"],[5,"География","12:50","13:30"],[6,"Алгебра","13:40","14:20"]],
+[[1,"ОБЗиР"],[2,"Литература"],[3,"Геометрия"],[4,"Вероятность и статистика"],[5,"Английский язык"],[6,"Химия"],[7,"Биология"]],
+[[1,"Английский язык"],[2,"Русский язык"],[3,"Информатика"],[4,"История"],[5,"Алгебра"],[6,"Химия"],[7,"Основы смыслового чтения"]],
+[[1,"Русский язык"],[2,"Физика"],[3,"Литература"],[4,"Английский язык"],[5,"Труд (технология)"],[6,"Физическая культура"],[7,"Мои горизонты"]],
+[[1,"Геометрия"],[2,"Алгебра"],[3,"География"],[4,"История"],[5,"Биология"],[6,"Геометрия"],[7,"Музыка"]]];
+var TM=[0,["8:00","8:40"],["9:00","9:40"],["10:00","10:40"],["11:00","11:40"],["12:00","12:40"],["12:50","13:30"],["13:40","14:20"]];
+var DN=["Пн","Вт","Ср","Чт","Пт"],DF=["Понедельник","Вторник","Среда","Четверг","Пятница"];
+function m(s){var p=s.split(":");return +p[0]*60+ +p[1]}
+L.forEach(function(day){day.forEach(function(l){if(!l[2]){l[2]=TM[l[0]][0];l[3]=TM[l[0]][1]}})});
+var sel=null,prev=0;
+function el(id){return document.getElementById(id)}
+function esc(s){return s.replace(/</g,"&lt;")}
+function main(anim){
+  var d=new Date(),wd=d.getDay(),nm=d.getHours()*60+d.getMinutes();
+  var di=(wd>=1&&wd<=5)?wd-1:0,ls=L[di],tag="",big="",sub="",prog=null,after=[];
+  var weekend=!(wd>=1&&wd<=5);
+  var cur=null,nxt=null;
+  if(!weekend){ls.forEach(function(l){if(nm>=m(l[2])&&nm<m(l[3]))cur=l;else if(m(l[2])>nm&&!nxt)nxt=l})}
+  if(cur){
+    tag="Сейчас · урок "+cur[0];big=cur[1];
+    var left=m(cur[3])-nm;sub=cur[2]+" – "+cur[3]+" · осталось "+left+" мин";
+    prog=(nm-m(cur[2]))/(m(cur[3])-m(cur[2]))*100;
+    after=ls.filter(function(l){return m(l[2])>nm}).slice(0,2);
+  }else if(nxt){
+    tag=(nm<m(ls[0][2])?"Первый урок":"Перемена");big=nxt[1];
+    sub=nxt[2]+" – "+nxt[3]+" · через "+(m(nxt[2])-nm)+" мин";
+    after=ls.filter(function(l){return m(l[2])>m(nxt[2])}).slice(0,2);
+  }else{
+    var ni=weekend?0:(di+1)%5;if(weekend)ni=0;
+    tag=weekend?"Выходной · дальше понедельник":"Уроки закончились · "+DF[ni].toLowerCase();
+    var f=L[ni];big=f[0][1];sub="начало в "+f[0][2];after=f.slice(1,3);
+  }
+  var h='<div class="top"><span class="tag">'+tag+'</span><span>'+(d.getHours()+"").padStart(2,"0")+":"+(d.getMinutes()+"").padStart(2,"0")+'</span></div><div class="big">'+esc(big)+'</div><div class="sm">'+sub+'</div>';
+  if(prog!==null)h+='<div class="bar"><i style="width:'+prog+'%"></i></div>';
+  if(after.length){h+='<div class="nx">';after.forEach(function(l){h+='<div class="chip"><b>'+esc(l[1])+'</b><span>'+l[2]+'</span></div>'});h+='</div>'}
+  el("main").innerHTML=h;
+  if(sel===null)sel=di;
+  days();list(di,nm,weekend,anim);
+}
+function days(){
+  var c=el("days");
+  if(!c.children.length){
+    c.innerHTML='<i class="pill"></i>';
+    DN.forEach(function(n,i){var b=document.createElement("button");b.className="d";b.textContent=n;b.onclick=function(){if(i===sel)return;prev=sel;sel=i;main(true)};c.appendChild(b)});
+  }
+  var p=c.firstChild;
+  [].forEach.call(c.children,function(b,i){if(i>0)b.classList.toggle("on",i-1===sel)});
+  var b=c.children[sel+1];
+  p.style.width=b.offsetWidth+"px";p.style.transform="translateX("+b.offsetLeft+"px)";
+  if(!c.dataset.r){c.dataset.r=1;requestAnimationFrame(function(){requestAnimationFrame(function(){p.classList.add("ready")})})}
+}
+function list(di,nm,we,anim){
+  var h="";L[sel].forEach(function(l,k){
+    var today=!we&&sel===di,live=today&&nm>=m(l[2])&&nm<m(l[3]),past=today&&nm>=m(l[3]);
+    h+='<div class="r'+(live?' now':'')+(past?' past':'')+(anim?(sel>prev?' ar':' al'):'')+'"'+(anim?' style="animation-delay:'+(k*45)+'ms"':'')+'><div class="n">'+l[0]+'</div><div class="t">'+esc(l[1])+'</div><div class="tm">'+l[2]+'</div></div>';
+  });
+  el("list").innerHTML=h;
+}
+main();setInterval(main,30000);
+</script>
+</body>
+</html>
